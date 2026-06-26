@@ -1,0 +1,81 @@
+{% load food_tags %}
+{% extends 'base.html' %}
+{% block title %}Delivery Dashboard — The Food Mania{% endblock %}
+{% block content %}
+<div class="page">
+  <h1 class="page-title">🛵 Delivery Dashboard</h1>
+  <p class="page-subtitle">Welcome, {{ user.first_name|default:user.username }}</p>
+
+  <!-- My active deliveries -->
+  <h2 style="font-size:1.1rem;font-weight:700;color:var(--primary);margin-bottom:16px;">📦 My Active Deliveries ({{ my_orders.count }})</h2>
+  {% for order in my_orders %}
+  <div class="card" style="margin-bottom:16px;border-color:rgba(232,66,10,0.3);">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+      <div>
+        <div style="font-weight:700;color:#fff;font-size:1rem;">Order #{{ order.short_id }}</div>
+        <div style="color:var(--text-muted);font-size:0.85rem;">{{ order.customer.get_full_name|default:order.customer.username }}</div>
+      </div>
+      <span class="badge badge-out_for_delivery">Out for Delivery</span>
+    </div>
+    <div style="background:rgba(255,255,255,0.04);border-radius:8px;padding:12px;margin-bottom:12px;">
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;">📍 Delivery Address</div>
+      <div style="font-weight:600;">{{ order.delivery_area }}</div>
+      <div style="font-size:0.85rem;color:var(--text-muted);">{{ order.delivery_address }}</div>
+    </div>
+    <div style="margin-bottom:12px;">
+      {% for item in order.items.all %}
+      <div style="font-size:0.85rem;color:var(--text-muted);padding:2px 0;">{{ item.quantity }}× {{ item.product.name }}</div>
+      {% endfor %}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <span style="font-weight:700;color:var(--secondary);">Collect: TSh {{ order.total_amount|floatformat:"0" }}</span>
+      <span style="font-size:0.8rem;color:var(--text-muted);">⏱️ {{ order.estimated_minutes }} min window</span>
+    </div>
+    <!-- Confirm delivery form -->
+    <div style="background:rgba(46,204,113,0.08);border:1px solid rgba(46,204,113,0.2);border-radius:8px;padding:16px;">
+      <div style="font-weight:600;color:var(--success);margin-bottom:12px;">✅ Confirm Delivery</div>
+      <form method="post" action="{% url 'confirm_delivery' order.pk %}">
+        {% csrf_token %}
+        <div style="display:flex;gap:10px;align-items:flex-end;">
+          <div style="flex:1;">
+            <label style="font-size:0.8rem;color:var(--text-muted);display:block;margin-bottom:4px;">Amount Collected (TSh)</label>
+            <input type="number" name="amount_paid" class="form-control" placeholder="{{ order.total_amount }}" value="{{ order.total_amount }}" required min="0">
+          </div>
+          <button type="submit" class="btn btn-success" onclick="return confirm('Confirm delivery of Order #{{ order.short_id }}?')">Confirm Delivered</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div style="text-align:center;padding:40px 0;color:var(--text-muted);">
+    <div style="font-size:2.5rem;margin-bottom:12px;">📭</div>
+    <p>No active deliveries assigned to you</p>
+  </div>
+  {% endfor %}
+
+  <!-- Available orders to pick up -->
+  {% if available_orders %}
+  <h2 style="font-size:1.1rem;font-weight:700;color:var(--success);margin:32px 0 16px;">🟢 Available for Pickup ({{ available_orders.count }})</h2>
+  {% for order in available_orders %}
+  <div class="card" style="margin-bottom:16px;border-color:rgba(46,204,113,0.3);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div>
+        <div style="font-weight:700;color:#fff;">Order #{{ order.short_id }}</div>
+        <div style="color:var(--text-muted);font-size:0.85rem;">{{ order.delivery_area }} · {{ order.estimated_minutes }} min delivery</div>
+      </div>
+      <span style="font-weight:700;color:var(--secondary);">TSh {{ order.total_amount|floatformat:"0" }}</span>
+    </div>
+    <div style="margin-bottom:12px;">
+      {% for item in order.items.all %}
+      <div style="font-size:0.85rem;color:var(--text-muted);">{{ item.quantity }}× {{ item.product.name }}</div>
+      {% endfor %}
+    </div>
+    <form method="post" action="{% url 'accept_delivery' order.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success" style="width:100%;">🛵 Accept This Delivery</button>
+    </form>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

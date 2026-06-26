@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — The Food Mania{% endblock %}
+{% block content %}
+<div class="page">
+  <h1 class="page-title">📊 Admin Dashboard</h1>
+  <p class="page-subtitle">The Food Mania — Makulu, Dodoma</p>
+
+  <!-- Stats -->
+  <div class="grid grid-4" style="margin-bottom:32px;">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(232,66,10,0.2);">📦</div>
+      <div>
+        <div class="stat-value">{{ total_orders }}</div>
+        <div class="stat-label">Total Orders</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(243,156,18,0.2);">🔄</div>
+      <div>
+        <div class="stat-value">{{ active_orders.count }}</div>
+        <div class="stat-label">Active Orders</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(46,204,113,0.2);">✅</div>
+      <div>
+        <div class="stat-value">{{ delivered_today }}</div>
+        <div class="stat-label">Delivered Today</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(255,165,0,0.2);">💰</div>
+      <div>
+        <div class="stat-value" style="font-size:1.2rem;">TSh {{ revenue_today|floatformat:"0" }}</div>
+        <div class="stat-label">Revenue Today</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active orders -->
+  <div class="card" style="margin-bottom:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3 style="font-weight:700;color:#fff;">🔄 Active Orders</h3>
+      <a href="{% url 'admin_orders' %}" class="btn btn-outline btn-sm">View All →</a>
+    </div>
+    {% if active_orders %}
+    <table>
+      <thead>
+        <tr>
+          <th>Order</th><th>Customer</th><th>Area</th><th>Items</th><th>Amount</th><th>Status</th><th>Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in active_orders %}
+        <tr>
+          <td><strong>#{{ order.short_id }}</strong></td>
+          <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+          <td>{{ order.delivery_area }}</td>
+          <td style="color:var(--text-muted);font-size:0.8rem;">{{ order.items.count }} item(s)</td>
+          <td style="color:var(--secondary);font-weight:600;">TSh {{ order.total_amount|floatformat:"0" }}</td>
+          <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td style="color:var(--text-muted);font-size:0.8rem;">{{ order.created_at|date:"H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="text-align:center;color:var(--text-muted);padding:24px;">No active orders</p>
+    {% endif %}
+  </div>
+
+  <!-- Quick links -->
+  <div class="grid grid-3">
+    <a href="{% url 'manage_users' %}" class="card" style="text-decoration:none;text-align:center;transition:transform .2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+      <div style="font-size:2.5rem;margin-bottom:12px;">👥</div>
+      <div style="font-weight:700;color:#fff;margin-bottom:4px;">Manage Users</div>
+      <div style="color:var(--text-muted);font-size:0.85rem;">{{ all_staff.count }} staff/admin accounts</div>
+    </a>
+    <a href="{% url 'manage_products' %}" class="card" style="text-decoration:none;text-align:center;transition:transform .2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+      <div style="font-size:2.5rem;margin-bottom:12px;">🍱</div>
+      <div style="font-weight:700;color:#fff;margin-bottom:4px;">Manage Menu</div>
+      <div style="color:var(--text-muted);font-size:0.85rem;">Add, edit or remove food items</div>
+    </a>
+    <a href="{% url 'admin_orders' %}" class="card" style="text-decoration:none;text-align:center;transition:transform .2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+      <div style="font-size:2.5rem;margin-bottom:12px;">📦</div>
+      <div style="font-weight:700;color:#fff;margin-bottom:4px;">All Orders</div>
+      <div style="color:var(--text-muted);font-size:0.85rem;">View and filter order history</div>
+    </a>
+  </div>
+</div>
+{% endblock %}
