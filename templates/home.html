@@ -88,7 +88,7 @@
           <div class="food-desc">{{ product.description|default:"Freshly prepared with quality ingredients" }}</div>
           <div class="food-footer">
             <div class="food-price">TSh {{ product.price|floatformat:"0" }}<small>/-</small></div>
-            <button class="add-btn" onclick="addToCart('{{ product.id }}','{{ product.name }}',{{ product.price }})" title="Add to cart">+</button>
+            <button class="add-btn" onclick="addToCart('{{ product.id }}','{{ product.name|escapejs }}',{{ product.price }})" title="Add to cart">+</button>
           </div>
         </div>
       </div>

@@ -156,12 +156,12 @@ footer a { color:var(--primary); text-decoration:none; }
           <a href="{% url 'home' %}">🏠 Menu</a>
           <a href="{% url 'customer_dashboard' %}">📦 My Orders</a>
           <!-- FIX: Cart button now also links to checkout on click, sidebar on toggle -->
-          <a href="{% url 'checkout' %}" class="btn btn-outline btn-sm cart-btn" id="nav-cart-link">
+          <button class="btn btn-outline btn-sm cart-btn" onclick="toggleCart()">
             🛒 Cart <span class="cart-badge" id="cart-count">0</span>
-          </a>
+          </button>
         {% endif %}
         <span style="color:var(--text-muted);font-size:0.85rem;padding:0 8px;">{{ user.first_name|default:user.username }}</span>
-        <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a>
+        <a href="{% url 'logout' %}" class="btn btn-outline btn-sm" onclick="clearCartAndLogout(event)">Logout</a>
       {% endwith %}
     {% else %}
       <a href="{% url 'home' %}">🏠 Menu</a>
@@ -278,12 +278,10 @@ function addToCart(id, name, price) {
     }
     saveCart(cart);  // FIX: save first, then display
     updateCartDisplay();
-    const sidebar = document.getElementById('cart-sidebar');
-    if (sidebar) { sidebar.style.display = 'flex'; sidebar.style.flexDirection = 'column'; }
     showToast(`${name} added to cart!`);
   {% else %}
     if (confirm('You need to login or register to place an order. Go to login page?')) {
-      window.location.href = "{% url 'login' %}?next={% url 'checkout' %}";
+      window.location.href = "{% url 'login' %}?next={% url 'home' %}";
     }
   {% endif %}
 }
@@ -328,6 +326,13 @@ function showToast(msg) {
   t.textContent = msg;
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 2500);
+}
+
+function clearCartAndLogout(event) {
+  event.preventDefault();
+  localStorage.removeItem('fm_cart');
+  updateCartDisplay();
+  window.location.href = event.target.href;
 }
 
 updateCartDisplay();
